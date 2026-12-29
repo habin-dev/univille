@@ -1,4 +1,4 @@
-# 우리캠 안드로이드 앱 (v0.1, 프로토타입 빌드)
+# univille 안드로이드 앱 (v0.1, 프로토타입 빌드)
 
 `prototype/campus-3d.html`(공사 중인 3D 캠퍼스 + 한눈에 + 게시판·시간표·제보)을 [Capacitor 7](https://capacitorjs.com)로 감싼 안드로이드 앱이에요.
 화면과 기능은 프로토타입과 같고, 앱용으로 이것만 더했어요.
@@ -10,7 +10,7 @@
 | 화면 | 세로 고정, 상태바·내비게이션 바와 겹치지 않게 여백, 밝은 테마 고정 |
 | 터치 | 당겨서 새로고침·튕김 없음, 탭할 때 회색 번쩍임·길게 눌러 선택 없음 (입력칸은 선택 가능) |
 | 아이콘·스플래시 | 안전모를 쓰고 벽돌을 쌓는 너구리. 앱의 3D 모델로 렌더링한 `assets/icon-foreground.png`에서 `scripts/make-icons.py`가 모든 크기를 만들어요 |
-| 앱 정보 | 이름 `우리캠`, 패키지 `com.habindev.uricam`, minSdk 23 (안드로이드 6) · targetSdk 35 |
+| 앱 정보 | 이름 `univille`, 패키지 `com.habindev.univille`, minSdk 23 (안드로이드 6) · targetSdk 35 |
 
 ## 빌드
 

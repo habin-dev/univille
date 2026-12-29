@@ -80,7 +80,7 @@ async function code(to) {
   ok('나 탭: 닉네임, 학교·학과, 학과 동물');
   await page.waitForTimeout(400);
   await shot('4-me');
-  assert.equal(await page.evaluate(() => window.uricamBack()), true);
+  assert.equal(await page.evaluate(() => window.univilleBack()), true);
   assert.ok(await page.isHidden('#mePage'));
   ok('뒤로 버튼으로 나 화면 닫힘');
 

@@ -283,7 +283,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 <div class="glance" id="glance" hidden>
   <div class="g-wrap">
     <header class="g-head">
-      <div><h1>우리캠</h1><p>성결대학교 · 한눈에 보기</p></div>
+      <div><h1>univille</h1><p>성결대학교 · 한눈에 보기</p></div>
       <div class="g-icons">
         <button type="button" class="g-ibtn" id="gToCampus" aria-label="3D 캠퍼스로 가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D2C50" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"></path></svg></button>
         <button type="button" class="g-ibtn" aria-label="알림"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D2C50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:4px;background:#EF8465"></span></button>
@@ -965,7 +965,7 @@ function openTent(t) {
 function openMenu() {
   stopStack(); closePanel(); $('sheetGo').hidden = false;
   sheetCtx = { menu: true };
-  $('sheetTitle').textContent = '메뉴'; $('sheetSub').textContent = '우리캠 · 성결 캠퍼스'; $('sheetProg').hidden = true;
+  $('sheetTitle').textContent = '메뉴'; $('sheetSub').textContent = 'univille · 성결 캠퍼스'; $('sheetProg').hidden = true;
   const ul = $('sheetList'); ul.textContent = '';
   [['이번 주 학과 건축팀', ''], ['1위 · 비버 팀 (산업경영·도시디자인)', '벽돌 1,240'], ['2위 · 너구리 팀 (우리 팀)', '벽돌 1,105'], ['3위 · 고양이 팀', '벽돌 960'], ['지금 내 동물', `${KINDS[playerKind].name} · ${KINDS[playerKind].dept}`]].forEach(([a, c]) => { const li = document.createElement('li'); const s1 = document.createElement('span'); s1.textContent = a; const s2 = document.createElement('span'); s2.textContent = c; li.append(s1, s2); ul.appendChild(li); });
   $('sheetGo').textContent = '다른 학과 동물로 바꿔 보기'; $('sheetGo').className = 'go'; sheetCtx.mode = 'swap';

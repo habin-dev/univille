@@ -1,4 +1,4 @@
--- 우리캠 v0 schema (Supabase / PostgreSQL 15+)
+-- univille v0 schema (Supabase / PostgreSQL 15+)
 -- Design: docs/16-backend.md
 --
 -- Rules this file enforces:

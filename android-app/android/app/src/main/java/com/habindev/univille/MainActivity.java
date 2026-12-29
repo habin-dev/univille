@@ -1,4 +1,4 @@
-package com.habindev.uricam;
+package com.habindev.univille;
 
 import com.getcapacitor.BridgeActivity;
 

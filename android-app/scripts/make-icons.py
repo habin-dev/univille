@@ -1,4 +1,4 @@
-"""Builds the 우리캠 launcher icons, splash images and the portfolio icon from one master image.
+"""Builds the univille launcher icons, splash images and the portfolio icon from one master image.
 
 Run from anywhere:  python3 android-app/scripts/make-icons.py   (needs Pillow)
 

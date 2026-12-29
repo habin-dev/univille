@@ -90,7 +90,7 @@
 | 가입 훅 | `supabase/migrations/20261230000000_auth.sql` → `hook_before_user_created` | 등록된 학교 도메인이 아니면 **계정이 만들어지기 전에** 403 (`지원하는 학교 메일이 아니에요…`) |
 | 학교·학과 목록 | 같은 파일 → `list_schools`(로그인 전), `list_colleges`(로그인 후, 메일 도메인으로 학교 판단) | 로그인 화면의 도메인 표시, 학과 고르기 |
 | 인증 완료 | `supabase/functions/verify-school/index.ts` → `svc_verify_school` | 토큰 확인 → HMAC(pepper, 메일) → 닉네임·학과·1메일1계정 검사 → 프로필 생성. 본문이 비면 기존 정보로 **재인증** |
-| 메일 | `supabase/config.toml`, `supabase/templates/otp.html` | 제목 `[우리캠] 인증 코드 123456`, 코드 10분 유효, 재발송 60초 |
+| 메일 | `supabase/config.toml`, `supabase/templates/otp.html` | 제목 `[univille] 인증 코드 123456`, 코드 10분 유효, 재발송 60초 |
 | 앱 화면 | `android-app/src/auth.js`, `auth.css` | 학교 메일 → 코드 6자리(자동 제출) → 학과·닉네임·동의 → 입장, "나" 탭(프로필·벽돌·인증 만료일·로그아웃) |
 
 - Edge Function은 npm 패키지 없이 `fetch`만 쓴다 (의존성·공급망 위험 최소화).

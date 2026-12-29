@@ -1,8 +1,8 @@
 {
-  "name": "urican-android",
+  "name": "univille-android",
   "version": "0.1.0",
   "private": true,
-  "description": "우리캠 안드로이드 앱 (Capacitor로 프로토타입을 감싼 빌드)",
+  "description": "univille 안드로이드 앱 (Capacitor로 프로토타입을 감싼 빌드)",
   "scripts": {
     "build:web": "node scripts/build-www.mjs",
     "sync": "npm run build:web && npx cap sync android",

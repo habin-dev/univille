@@ -1,4 +1,4 @@
-<img src="docs/images/icon.png" width="112" alt="안전모를 쓰고 벽돌을 쌓는 너구리, 우리캠 앱 아이콘">
+<img src="docs/images/icon.png" width="112" alt="안전모를 쓰고 벽돌을 쌓는 너구리, univille 앱 아이콘">
 
 # univille
 

@@ -236,11 +236,11 @@ otp_expiry = 600
 
 # 로그인 코드 메일 (가입 = confirmation, 기존 사용자 = magic_link). 링크 없이 6자리 코드만 보낸다.
 [auth.email.template.confirmation]
-subject = "[우리캠] 인증 코드 {{ .Token }}"
+subject = "[univille] 인증 코드 {{ .Token }}"
 content_path = "./supabase/templates/otp.html"
 
 [auth.email.template.magic_link]
-subject = "[우리캠] 인증 코드 {{ .Token }}"
+subject = "[univille] 인증 코드 {{ .Token }}"
 content_path = "./supabase/templates/otp.html"
 
 # Use a production-ready SMTP server

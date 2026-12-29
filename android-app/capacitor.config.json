@@ -1,6 +1,6 @@
 {
-  "appId": "com.habindev.uricam",
-  "appName": "우리캠",
+  "appId": "com.habindev.univille",
+  "appName": "univille",
   "webDir": "www",
   "android": {
     "backgroundColor": "#F2F5F9",

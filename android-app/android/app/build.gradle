@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.habindev.uricam"
+    namespace "com.habindev.univille"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.habindev.uricam"
+        applicationId "com.habindev.univille"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

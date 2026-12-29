@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const nm = join(root, 'node_modules');
 // build-site.mjs reuses this script for the web demo by pointing it at another folder / page.
-const www = process.env.URICAM_OUT || join(root, 'www');
-const SOURCE = process.env.URICAM_PAGE || join(root, '..', 'prototype', 'campus-3d.html');
+const www = process.env.UNIVILLE_OUT || join(root, 'www');
+const SOURCE = process.env.UNIVILLE_PAGE || join(root, '..', 'prototype', 'campus-3d.html');
 
 rmSync(www, { recursive: true, force: true });
 const cp = (from, to) => { mkdirSync(dirname(join(www, to)), { recursive: true }); copyFileSync(join(nm, from), join(www, to)); };
@@ -35,11 +35,11 @@ for (const f of ['auth.js', 'auth.css']) copyFileSync(join(root, 'src', f), join
 copyFileSync(join(root, 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'), join(www, 'app/icon.png'));
 // Server settings come from the environment at build time. The anon key is public by design (RLS/RPC rules protect data);
 // never put the service_role key here. Without SUPABASE_URL the app builds in demo mode (no login, sample data).
-const config = { supabaseUrl: process.env.SUPABASE_URL || '', supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '', schoolId: process.env.URICAM_SCHOOL || 'sungkyul' };
+const config = { supabaseUrl: process.env.SUPABASE_URL || '', supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '', schoolId: process.env.UNIVILLE_SCHOOL || 'sungkyul' };
 if (/service_role|sb_secret_/.test(config.supabaseAnonKey) || /"role":"service_role"/.test(Buffer.from((config.supabaseAnonKey.split('.')[1] || ''), 'base64').toString())) {
   throw new Error('build-www: SUPABASE_ANON_KEY looks like a service_role/secret key. Use the anon (public) key.');
 }
-writeFileSync(join(www, 'app/config.js'), `window.URICAM_CONFIG = ${JSON.stringify(config)};\n`);
+writeFileSync(join(www, 'app/config.js'), `window.UNIVILLE_CONFIG = ${JSON.stringify(config)};\n`);
 
 // Jua (display font): woff2 subsets only. Body text falls back to the system Korean font (Noto Sans CJK on Android).
 const juaDir = join(nm, '@fontsource/jua/files');
@@ -54,7 +54,7 @@ const swap = (from, to, label) => {
 };
 
 const title = html.match(/<title>[^<]*<\/title>/)?.[0] ?? '<title>';
-swap(title, '<title>우리캠</title>\n<meta name="theme-color" content="#F2F5F9">', 'title');
+swap(title, '<title>univille</title>\n<meta name="theme-color" content="#F2F5F9">', 'title');
 swap('<meta name="claude:viewport-fit-sides" content="cover">\n', '', 'artifact viewport meta');
 swap(
   '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">',
@@ -83,7 +83,7 @@ const backJs = `
 import('@capacitor/app').then(({ App }) => {
   let lastBack = 0;
   App.addListener('backButton', () => {
-    if (window.uricamBack && window.uricamBack()) return;
+    if (window.univilleBack && window.univilleBack()) return;
     if (!$('sheet').hidden) { closeSheet(); return; }
     if (!$('panel').hidden) { closePanel(); return; }
     if (!$('glance').hidden) { closeGlance(); return; }

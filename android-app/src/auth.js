@@ -1,7 +1,7 @@
 // 로그인 · 학교 인증 · "나" 화면 (앱 빌드 전용, docs/16 §2)
 // 서버 설정(app/config.js)이 없으면 데모 모드: 로그인 없이 예시 데이터로 동작한다.
 (() => {
-  const cfg = window.URICAM_CONFIG || {};
+  const cfg = window.UNIVILLE_CONFIG || {};
   const ON = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   const ANIMAL = { sheep: '🐑', fox: '🦊', squirrel: '🐿️', raccoon: '🦝', beaver: '🦫', dove: '🕊️', cat: '🐱', penguin: '🐧', cheetah: '🐆', rabbit: '🐰', bear: '🐻', otter: '🦦', deer: '🦌', owl: '🦉', hamster: '🐹', dog: '🐶' };
   const NICK = /^[가-힣A-Za-z0-9_]{2,12}$/;
@@ -13,7 +13,7 @@
   const ymd = (s) => { const d = new Date(s); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; };
 
   const sb = ON ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'uricam-auth' },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'univille-auth' },
   }) : null;
   let school = null; // { id, name, email_domain }
   let email = '';
@@ -43,7 +43,7 @@
 
   const logo = () => h('div', { className: 'au-logo' },
     h('img', { src: 'app/icon.png', alt: '' }),
-    h('div', {}, h('b', { textContent: '우리캠' }), h('span', { textContent: school ? `${school.name} 캠퍼스를 함께 짓는 커뮤니티` : '우리 캠퍼스를 함께 짓는 커뮤니티' })));
+    h('div', {}, h('b', { textContent: 'univille' }), h('span', { textContent: school ? `${school.name} 캠퍼스를 함께 짓는 커뮤니티` : '우리 캠퍼스를 함께 짓는 커뮤니티' })));
   function show(...nodes) { card.replaceChildren(logo(), ...nodes); au.hidden = false; }
   const spinner = (text) => [h('div', { className: 'au-spin' }), h('p', { textContent: text, style: 'text-align:center' })];
 
@@ -231,7 +231,7 @@
   if (tabBar) tabBar.addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b && b.dataset.tab !== 'me') closeMe(); }, true);
 
   // 안드로이드 뒤로 버튼: 나 화면이 열려 있으면 닫는다 (build-www의 뒤로 버튼 처리에서 먼저 부른다)
-  window.uricamBack = () => {
+  window.univilleBack = () => {
     if (!me.hidden) {
       closeMe();
       const k = $('glance') && !$('glance').hidden ? 'glance' : 'campus';
@@ -240,7 +240,7 @@
     }
     return false;
   };
-  window.uricamAuth = { get profile() { return profile; }, client: sb, enabled: ON };
+  window.univilleAuth = { get profile() { return profile; }, client: sb, enabled: ON };
 
   // ---------- 시작 ----------
   if (!ON) return;
