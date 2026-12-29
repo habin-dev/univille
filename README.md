@@ -1,3 +1,5 @@
+<img src="docs/images/icon.png" width="112" alt="안전모를 쓰고 벽돌을 쌓는 너구리, 우리캠 앱 아이콘">
+
 # univille
 
 [![CI](https://github.com/habin-dev/univille/actions/workflows/ci.yml/badge.svg)](https://github.com/habin-dev/univille/actions/workflows/ci.yml)
@@ -6,7 +8,7 @@
 
 ![공사 중인 캠퍼스를 걸어 다니다 벽돌을 쌓아 도서관을 완공하는 모습](docs/images/demo.gif)
 
-**[▶ 브라우저에서 해보기](https://habin-dev.github.io/univille/)** · [완공된 캠퍼스 보기](https://habin-dev.github.io/univille/complete/) · [영상 (30초)](docs/images/demo.mp4) · [개발 케이스 스터디](docs/17-case-study.md)
+**[▶ 브라우저에서 해보기](https://habin-dev.github.io/univille/)** · [완공된 캠퍼스 보기](https://habin-dev.github.io/univille/complete/) · [영상 (30초)](docs/images/demo.mp4) · [한 장으로 보기](docs/images/overview.jpg) · [개발 케이스 스터디](docs/17-case-study.md)
 
 > 동작하는 프로토타입입니다. 화면의 글·시간표·숫자는 예시 데이터이고, 성결대학교 공식 서비스가 아닙니다.
 
