@@ -58,6 +58,10 @@
 - [`prototype/campus-3d-complete.html`](prototype/campus-3d-complete.html): **완공 미리보기**. 모든 건물과 재림관이 완공된 성결 캠퍼스, 완공 축제(가랜드, 불꽃놀이, 1위 학과 황금 동상).
 - [`prototype/island-3d-legacy.html`](prototype/island-3d-legacy.html): **이전 섬 컨셉**의 3D 프로토타입. 캐릭터 조작, 동물 디자인, 재림관 모델, 단계별 연출은 캠퍼스 짓기에서도 참고용으로 쓴다.
 
+## 앱
+
+- [`android-app`](android-app/README.md): **안드로이드 앱 v0.1**. 3D 캠퍼스 프로토타입을 Capacitor로 감싼 APK. 인터넷 없이 열리고, 뒤로 버튼·세로 고정·앱 아이콘을 갖췄다. `npm run apk`로 빌드.
+
 ## 상태
 
 📝 **기획 단계 (캠퍼스 짓기 컨셉으로 재설계)**. 다음: 강의 데이터 확보 방법 확정, 성결대 부지·건물 데이터로 캠퍼스 짓기 프로토타입, 학생 인터뷰 ([09](docs/09-mvp-and-validation.md)).

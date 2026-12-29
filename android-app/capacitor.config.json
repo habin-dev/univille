@@ -1,0 +1,11 @@
+{
+  "appId": "com.habindev.uricam",
+  "appName": "우리캠",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F2F5F9",
+    "adjustMarginsForEdgeToEdge": "force",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
