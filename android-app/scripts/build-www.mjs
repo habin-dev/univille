@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const nm = join(root, 'node_modules');
-const www = join(root, 'www');
-const SOURCE = join(root, '..', 'prototype', 'campus-3d.html');
+// build-site.mjs reuses this script for the web demo by pointing it at another folder / page.
+const www = process.env.URICAM_OUT || join(root, 'www');
+const SOURCE = process.env.URICAM_PAGE || join(root, '..', 'prototype', 'campus-3d.html');
 
 rmSync(www, { recursive: true, force: true });
 const cp = (from, to) => { mkdirSync(dirname(join(www, to)), { recursive: true }); copyFileSync(join(nm, from), join(www, to)); };
@@ -52,7 +53,8 @@ const swap = (from, to, label) => {
   html = html.replace(from, to);
 };
 
-swap('<title>성결 캠퍼스 3D</title>', '<title>우리캠</title>\n<meta name="theme-color" content="#F2F5F9">', 'title');
+const title = html.match(/<title>[^<]*<\/title>/)?.[0] ?? '<title>';
+swap(title, '<title>우리캠</title>\n<meta name="theme-color" content="#F2F5F9">', 'title');
 swap('<meta name="claude:viewport-fit-sides" content="cover">\n', '', 'artifact viewport meta');
 swap(
   '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">',

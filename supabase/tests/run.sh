@@ -14,3 +14,5 @@ PSQL=(psql -h "$TMP" -p 54329 -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 for m in "$HERE"/../migrations/*.sql; do "${PSQL[@]}" -f "$m"; done
 "${PSQL[@]}" -f "$HERE/../seed.sql"
 "${PSQL[@]}" -f "$HERE/security_test.sql"
+PSQL_CMD="${PSQL[*]}" bash "$HERE/concurrency_test.sh"
+echo 'CONCURRENCY TEST PASSED'

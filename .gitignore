@@ -3,3 +3,4 @@ tools/timetable/data/
 *.pdf
 __pycache__/
 *.apk
+_site/

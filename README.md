@@ -1,9 +1,85 @@
-# 🏫 우리캠 (가칭)
+# 우리캠
 
-> **필요한 걸 하러 왔다가, 같이 우리 캠퍼스를 짓게 되는 대학 커뮤니티.**
-> 학교마다 실제 캠퍼스 부지가 3D로 있고, 처음엔 공사 표지판뿐이다. 서로에게 도움이 되는 활동이 벽돌이 되어 우리 학교 건물이 하나씩 지어지고, 마지막에 학교 대표 건물이 완공된다.
+[![CI](https://github.com/habin-dev/univille/actions/workflows/ci.yml/badge.svg)](https://github.com/habin-dev/univille/actions/workflows/ci.yml)
 
-## 한 장 요약
+**글을 쓰고 답변을 달면 벽돌이 쌓여, 우리 학교 건물이 3D로 지어지는 대학 커뮤니티.**
+
+![공사 중인 캠퍼스를 걸어 다니다 벽돌을 쌓아 도서관을 완공하는 모습](docs/images/demo.gif)
+
+**[▶ 브라우저에서 해보기](https://habin-dev.github.io/univille/)** · [완공된 캠퍼스 보기](https://habin-dev.github.io/univille/complete/) · [영상 (30초)](docs/images/demo.mp4) · [개발 케이스 스터디](docs/17-case-study.md)
+
+> 동작하는 프로토타입입니다. 화면의 글·시간표·숫자는 예시 데이터이고, 성결대학교 공식 서비스가 아닙니다.
+
+## 무엇을 만들었나
+
+- **3D 캠퍼스**: 학과 동물 캐릭터로 걸어 다니며 건물을 짓는다. 휴대폰에서 손가락 하나로 조작한다.
+- **2D 화면**: 매일 쓰는 게시판, 시간표, 학식, 제보는 "한눈에"에서 바로 연다.
+- **서버**: 학교 메일 인증, 익명 게시판, 벽돌 지급 규칙을 PostgreSQL 함수로 구현했다.
+- **안드로이드 앱**: 같은 웹 코드를 오프라인에서도 열리는 앱으로 빌드한다.
+
+## 풀었던 문제
+
+| 문제 | 해결 | 확인 |
+|---|---|---|
+| 익명 글의 작성자가 API로 새는 것 | 테이블을 숨기고, 컬럼을 직접 고르는 함수만 공개 | 결과에 작성자 id가 있으면 테스트 실패 |
+| 동시에 요청하면 하루 상한이 뚫리는 것 | 사용자 단위 잠금 | 동시 40건: 잠금 없음 **40건** → 있음 **10건** (상한 10) |
+| 학교 메일 유출 시 익명이 깨지는 것 | 우리 테이블에는 HMAC 값만 저장 | 1메일 1계정, 다른 도메인 거절 테스트 |
+| 터치에서 회전과 누르기가 충돌하는 것 | 이동 거리로 구분, 48px 조준 보정 | 직접 써 보며 세 번 수정 |
+
+과정과 버린 선택지는 [케이스 스터디](docs/17-case-study.md)에 있다.
+
+## 구조
+
+```mermaid
+flowchart LR
+  subgraph client[클라이언트 · 웹 코드 하나]
+    web[웹 데모]
+    app[안드로이드 앱<br/>Capacitor]
+  end
+  subgraph supabase[Supabase]
+    auth[Auth<br/>메일 코드 로그인]
+    edge[Edge Function<br/>verify-school]
+    rpc[public 스키마<br/>RPC 함수만 공개]
+    db[(app 스키마<br/>테이블 비공개)]
+    cron[pg_cron<br/>1분마다 건물 집계]
+  end
+  app --> auth
+  auth -- 가입 훅: 학교 메일만 --> db
+  app --> edge --> rpc
+  app --> rpc --> db
+  cron --> db
+```
+
+웹 데모는 서버 없이 예시 데이터로 돈다. 앱은 지금 로그인까지 연결되어 있고, 게시판과 시간표 연결은 남은 일이다.
+
+**기술**: Three.js · JavaScript · Capacitor · PostgreSQL · Supabase · Deno · Playwright · GitHub Actions
+
+## 실행
+
+```bash
+cd android-app && npm install
+npm run build:site                                   # 웹 데모 → ../_site
+npx serve ../_site
+```
+
+```bash
+CONTROL=1 bash supabase/tests/run.sh                 # DB 테스트 (PostgreSQL 16)
+```
+
+안드로이드 빌드는 [android-app](android-app/README.md), 로그인 서버를 로컬에서 띄우는 방법은 [16번 문서](docs/16-backend.md#23-구현-상태-로그인)에 있다.
+
+| 폴더 | 내용 |
+|---|---|
+| [`prototype`](prototype) | 3D 캠퍼스와 2D 화면 원본 (`island-3d-legacy.html`은 이전 섬 컨셉) |
+| [`android-app`](android-app/README.md) | 앱 빌드, 로그인 화면, 로그인 테스트 |
+| [`supabase`](supabase) | DB 스키마, 인증 함수, 보안·동시성 테스트 |
+| [`tools/timetable`](tools/timetable/README.md) | 강의시간표 PDF → 과목 데이터 변환기 |
+| [`docs`](docs) | 기획·설계 문서 |
+
+## 기획
+
+<details>
+<summary>서비스 기획 한 장 요약</summary>
 
 | | |
 |---|---|
@@ -18,7 +94,7 @@
 | **파일럿** | **성결대학교**, 랜드마크 재림관 |
 | **성공 기준** | 오픈 8주: 재학생 15% 가입, 시간표 등록 60%, D7 35%, 강의평 500개 |
 
-## 5개 층
+### 5개 층
 
 | 층 | 역할 | 기능 |
 |---|---|---|
@@ -28,7 +104,10 @@
 | 4 | 다시 올 이유 | 벽돌, 건물 완공, 등급, 학과 건축팀, 학교 대항, 오늘의 목표 |
 | 5 | 나를 표현 | 학과 동물 캐릭터, 건축 장비, 칭호, 건물 명판 |
 
-## 문서
+</details>
+
+<details>
+<summary>기획·설계 문서 전체 목록</summary>
 
 | 문서 | 내용 |
 |---|---|
@@ -48,25 +127,6 @@
 | [14. 성결대학교 데이터 조사](docs/14-sungkyul-data.md) | 강의시간표·학식·학사일정·셔틀 출처, 건물별 실제 쓰임, 모르는 것 목록 |
 | [15. 숨은 공간: 학생회관 오락실](docs/15-arcade.md) | 학생회관 완공 시 열리는 오락실 (행운 뽑기, 보너스 벽돌, 쌓기 게임, 퀴즈), 도박 구조를 넣지 않는 이유 |
 | [16. 백엔드 설계](docs/16-backend.md) | Supabase 구조, 로그인·학교 인증, 실제 DB 스키마와 보안 규칙(테스트 포함), 벽돌 처리, 대규모 대응, 보안 위협 |
+| [17. 개발 케이스 스터디](docs/17-case-study.md) | 풀었던 기술 문제, 버린 선택지, 검증 방법 |
 
-## 도구
-
-- [`tools/timetable`](tools/timetable/README.md): 성결대 강의시간표 PDF → 과목·분반 데이터 변환기, 오늘 수업 카드 확인 도구
-
-## 프로토타입
-
-- [`prototype/campus-3d.html`](prototype/campus-3d.html): **성결 캠퍼스 3D 프로토타입**. 내 학과 동물로 걸어 다니고, 공사 현장에서 벽돌을 쌓아 건물을 완공하면 정문 임시 천막이 건물로 이사한다. 브라우저로 열면 바로 해볼 수 있다 (인터넷 연결 필요).
-- [`prototype/campus-3d-complete.html`](prototype/campus-3d-complete.html): **완공 미리보기**. 모든 건물과 재림관이 완공된 성결 캠퍼스, 완공 축제(가랜드, 불꽃놀이, 1위 학과 황금 동상).
-- [`prototype/island-3d-legacy.html`](prototype/island-3d-legacy.html): **이전 섬 컨셉**의 3D 프로토타입. 캐릭터 조작, 동물 디자인, 재림관 모델, 단계별 연출은 캠퍼스 짓기에서도 참고용으로 쓴다.
-
-## 백엔드
-
-- [`supabase`](supabase/migrations/20261229000000_init.sql): **DB 스키마 v0**. 테이블은 외부에 숨기고 앱은 함수(RPC)만 부르는 구조. `bash supabase/tests/run.sh`로 익명성·학교 경계·벽돌 상한 등 66개 항목을 로컬 Postgres에서 확인한다.
-
-## 앱
-
-- [`android-app`](android-app/README.md): **안드로이드 앱 v0.1**. 3D 캠퍼스 프로토타입을 Capacitor로 감싼 APK. 인터넷 없이 열리고, 뒤로 버튼·세로 고정·앱 아이콘을 갖췄다. `npm run apk`로 빌드.
-
-## 상태
-
-📝 **기획 단계 (캠퍼스 짓기 컨셉으로 재설계)**. 다음: 강의 데이터 확보 방법 확정, 성결대 부지·건물 데이터로 캠퍼스 짓기 프로토타입, 학생 인터뷰 ([09](docs/09-mvp-and-validation.md)).
+</details>

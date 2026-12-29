@@ -1,7 +1,7 @@
 # 16. 백엔드 설계: DB · 로그인 · 대규모 · 보안
 
 > [10. 기술 구조](10-tech.md)의 데이터 모델 초안을 **실제로 돌아가는 스키마**로 바꾼 문서다.
-> 스키마: [`supabase/migrations/20261229000000_init.sql`](../supabase/migrations/20261229000000_init.sql) · 시드: [`supabase/seed.sql`](../supabase/seed.sql) · 테스트: [`supabase/tests`](../supabase/tests/security_test.sql) (DB 86개 확인 항목, `bash supabase/tests/run.sh`) · 로그인 API 14개 · 앱 화면 E2E 13개 (아래 2.3)
+> 스키마: [`supabase/migrations/20261229000000_init.sql`](../supabase/migrations/20261229000000_init.sql) · 시드: [`supabase/seed.sql`](../supabase/seed.sql) · 테스트: [`supabase/tests`](../supabase/tests/security_test.sql) (DB 86개 확인 항목 + 동시성 테스트, `bash supabase/tests/run.sh`) · 로그인 API 14개 · 앱 화면 E2E 13개 (아래 2.3)
 
 ## 0. 한 장 요약
 
