@@ -47,6 +47,7 @@
 | [13. 파일럿: 성결대학교](docs/13-pilot-sungkyul.md) | 색상, 학과 → 동물, 건물 → 역할, 확인할 것 |
 | [14. 성결대학교 데이터 조사](docs/14-sungkyul-data.md) | 강의시간표·학식·학사일정·셔틀 출처, 건물별 실제 쓰임, 모르는 것 목록 |
 | [15. 숨은 공간: 학생회관 오락실](docs/15-arcade.md) | 학생회관 완공 시 열리는 오락실 (행운 뽑기, 보너스 벽돌, 쌓기 게임, 퀴즈), 도박 구조를 넣지 않는 이유 |
+| [16. 백엔드 설계](docs/16-backend.md) | Supabase 구조, 로그인·학교 인증, 실제 DB 스키마와 보안 규칙(테스트 포함), 벽돌 처리, 대규모 대응, 보안 위협 |
 
 ## 도구
 
@@ -57,6 +58,10 @@
 - [`prototype/campus-3d.html`](prototype/campus-3d.html): **성결 캠퍼스 3D 프로토타입**. 내 학과 동물로 걸어 다니고, 공사 현장에서 벽돌을 쌓아 건물을 완공하면 정문 임시 천막이 건물로 이사한다. 브라우저로 열면 바로 해볼 수 있다 (인터넷 연결 필요).
 - [`prototype/campus-3d-complete.html`](prototype/campus-3d-complete.html): **완공 미리보기**. 모든 건물과 재림관이 완공된 성결 캠퍼스, 완공 축제(가랜드, 불꽃놀이, 1위 학과 황금 동상).
 - [`prototype/island-3d-legacy.html`](prototype/island-3d-legacy.html): **이전 섬 컨셉**의 3D 프로토타입. 캐릭터 조작, 동물 디자인, 재림관 모델, 단계별 연출은 캠퍼스 짓기에서도 참고용으로 쓴다.
+
+## 백엔드
+
+- [`supabase`](supabase/migrations/20261229000000_init.sql): **DB 스키마 v0**. 테이블은 외부에 숨기고 앱은 함수(RPC)만 부르는 구조. `bash supabase/tests/run.sh`로 익명성·학교 경계·벽돌 상한 등 66개 항목을 로컬 Postgres에서 확인한다.
 
 ## 앱
 

@@ -69,6 +69,8 @@ OSM 부지 폴리곤 + 건물 폴리곤 (모양, 층수 태그)
 
 ## 5. 데이터 모델 (초안)
 
+> 실제 스키마와 바뀐 점은 [16. 백엔드 설계](16-backend.md)에 있다. 아래는 처음 초안이다.
+
 ```
 schools            id, name, email_domain, student_count, league, colors, campus(json)
 animal_types       id, key, name, category
@@ -115,6 +117,9 @@ campus_residents   school_id, avatar(json), refreshed_at              ← 작성
 - `bricks`에 모든 기여를 쌓고 배치로 집계 → 점수표를 바꿔도 다시 계산 가능
 
 ## 6. 학교 인증
+
+> 자세한 흐름과 규칙: [16 §2](16-backend.md)
+
 1. `schools.email_domain`으로 메일 인증
 2. 학과 선택 → 학과 동물 지정
 3. 메일은 인증 후 해시 보관 검토
