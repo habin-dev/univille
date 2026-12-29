@@ -1,7 +1,7 @@
 # 16. 백엔드 설계: DB · 로그인 · 대규모 · 보안
 
 > [10. 기술 구조](10-tech.md)의 데이터 모델 초안을 **실제로 돌아가는 스키마**로 바꾼 문서다.
-> 스키마: [`supabase/migrations/20261229000000_init.sql`](../supabase/migrations/20261229000000_init.sql) · 시드: [`supabase/seed.sql`](../supabase/seed.sql) · 테스트: [`supabase/tests`](../supabase/tests/security_test.sql) (66개 확인 항목, `bash supabase/tests/run.sh`)
+> 스키마: [`supabase/migrations/20261229000000_init.sql`](../supabase/migrations/20261229000000_init.sql) · 시드: [`supabase/seed.sql`](../supabase/seed.sql) · 테스트: [`supabase/tests`](../supabase/tests/security_test.sql) (DB 86개 확인 항목, `bash supabase/tests/run.sh`) · 로그인 API 14개 · 앱 화면 E2E 13개 (아래 2.3)
 
 ## 0. 한 장 요약
 
@@ -12,7 +12,7 @@
 | 학교 경계 | 모든 읽기·쓰기가 "내가 인증한 학교" 안에서만 | 스키마·테스트 완료 |
 | 익명성 | 작성자 id는 저장하지만 **API 어디에서도 내려보내지 않는다** | 스키마·테스트 완료 |
 | 벽돌 | 지울 수 없는 원장(한 줄씩 기록) + 1분마다 건물 합계 집계 | 스키마·테스트 완료 |
-| 로그인 | 학교 메일 6자리 코드 → 인증 완료 시 프로필 생성. 메일은 HMAC만 보관 | 설계 (Edge Function은 다음 작업) |
+| 로그인 | 학교 메일 6자리 코드 → 인증 완료 시 프로필 생성. 메일은 HMAC만 보관 | **구현·테스트 완료** (로컬 Supabase 기준, 실서버 연결은 다음 작업) |
 | 대규모 | 파일럿(1천 명) → 10개 학교(5만) → 전국(50만+) 단계별 계획 | 설계 |
 | 보안 | 위협별 대응 표, 운영자 조회 감사 기록 | 설계 + 일부 테스트 |
 
@@ -82,6 +82,37 @@
 | 학교 변경 | 편입 등은 운영자 처리 (자동 재인증으로 학교를 바꿀 수 없음, 스키마에서 막음) |
 | 만 14세 미만 | 가입 화면에서 생년 확인 (대학생 서비스라 대상 거의 없음) |
 | 탈퇴 | `auth.users` 삭제 → 프로필·인증 기록·시간표·공감 삭제. 글·댓글은 "탈퇴한 학생"으로 남음 (테스트됨). "글도 전부 지우기" 선택지는 v1 |
+
+### 2.3 구현 상태 (로그인)
+
+| 조각 | 파일 | 하는 일 |
+|---|---|---|
+| 가입 훅 | `supabase/migrations/20261230000000_auth.sql` → `hook_before_user_created` | 등록된 학교 도메인이 아니면 **계정이 만들어지기 전에** 403 (`지원하는 학교 메일이 아니에요…`) |
+| 학교·학과 목록 | 같은 파일 → `list_schools`(로그인 전), `list_colleges`(로그인 후, 메일 도메인으로 학교 판단) | 로그인 화면의 도메인 표시, 학과 고르기 |
+| 인증 완료 | `supabase/functions/verify-school/index.ts` → `svc_verify_school` | 토큰 확인 → HMAC(pepper, 메일) → 닉네임·학과·1메일1계정 검사 → 프로필 생성. 본문이 비면 기존 정보로 **재인증** |
+| 메일 | `supabase/config.toml`, `supabase/templates/otp.html` | 제목 `[우리캠] 인증 코드 123456`, 코드 10분 유효, 재발송 60초 |
+| 앱 화면 | `android-app/src/auth.js`, `auth.css` | 학교 메일 → 코드 6자리(자동 제출) → 학과·닉네임·동의 → 입장, "나" 탭(프로필·벽돌·인증 만료일·로그아웃) |
+
+- Edge Function은 npm 패키지 없이 `fetch`만 쓴다 (의존성·공급망 위험 최소화).
+- 앱에 들어가는 키는 **anon 키뿐**이다. 빌드 스크립트가 service_role/secret 키를 넣으려 하면 빌드를 멈춘다.
+- 오류 문구는 서버가 한국어로 돌려주고 앱은 그대로 보여 준다: `nickname_taken`, `email_already_used`, `college_invalid`, `nickname_invalid`, `school_not_supported`.
+- 아직 아닌 것: 같은 메일 하루 5회·IP 시간당 20회 제한은 실서버의 Auth 속도 제한 설정과 커스텀 SMTP를 붙일 때 맞춘다. 로컬은 60초 간격만 걸려 있다. 세션은 지금 WebView 저장소에 있고, Keystore 보관(Capacitor 보안 저장 플러그인)은 v0.2에서 한다.
+
+로컬에서 돌려 보기 (Docker 필요):
+
+```bash
+cp supabase/functions/.env.example supabase/functions/.env   # EMAIL_PEPPER에 32자 이상 무작위 값
+supabase start -x studio,imgproxy,vector,logflare,realtime,storage-api,postgres-meta,supavisor
+supabase functions serve --env-file supabase/functions/.env &
+eval "$(supabase status -o env)"            # API_URL, ANON_KEY
+cd android-app && npm install
+SUPABASE_ANON_KEY=$ANON_KEY node tests/api-smoke.mjs                   # 로그인 API 14개
+SUPABASE_URL=$API_URL SUPABASE_ANON_KEY=$ANON_KEY npm run build:web
+(cd www && python3 -m http.server 8766 &) ; node tests/login-e2e.cjs  # 화면 E2E 13개
+```
+
+- 메일은 실제로 나가지 않고 Mailpit(http://127.0.0.1:54324)에 쌓인다. 테스트는 메일 제목에서 코드를 읽는다.
+- 이미지 저장소가 막힌 환경에서는 `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`로 Docker Hub에서 받는다.
 
 ---
 
@@ -231,8 +262,8 @@
 
 ## 9. 다음 작업
 
-1. **Edge Function `verify-school`** (메일 도메인 확인 → HMAC → `complete_verification`) + Supabase 프로젝트 생성(서울)
-2. 앱에 Supabase 연결: 로그인 화면, 게시판·제보·시간표를 예시 데이터 대신 RPC로
+1. **실서버 연결**: Supabase 프로젝트 생성(서울) → 마이그레이션 적용 → `EMAIL_PEPPER` 비밀값 → 커스텀 SMTP(학교 메일 스팸 대비) → 가입 훅 켜기 → 서버 값으로 APK 빌드
+2. 앱의 게시판·제보·시간표를 예시 데이터 대신 RPC로 (로그인은 완료)
 3. 강의시간표 파서([tools/timetable](../tools/timetable/README.md)) 결과를 `courses`로 넣는 스크립트 (강의실 → 강의동 매핑 포함)
 4. 이미지 업로드 함수 (학식 사진, 장터)
 5. 배치: 주간 학과 순위, 품앗이 탐지, 만료 제보 정리, `campus_residents` 생성

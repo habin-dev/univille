@@ -256,5 +256,40 @@ reset role;
 select test.ok(not exists (select 1 from app.profiles where user_id = :'B') and not exists (select 1 from app.school_verifications where user_id = :'B'),
   '탈퇴하면 프로필·인증 기록 삭제');
 
+-- ---------- 15. 로그인 · 학교 인증 ----------
+select test.ok(public.hook_before_user_created('{"user":{"email":"Kim@SungKyul.ac.kr"}}') = '{}'::jsonb, '가입 훅: 학교 메일(대소문자 무관) 허용');
+select test.ok(public.hook_before_user_created('{"user":{"email":"kim@gmail.com"}}') -> 'error' ->> 'http_code' = '403', '가입 훅: 다른 메일 거절');
+select test.ok(public.hook_before_user_created('{"user":{"email":"kim@evil.sungkyul.ac.kr.com"}}') ? 'error', '가입 훅: 비슷한 가짜 도메인 거절');
+select test.ok(public.hook_before_user_created('{"user":{"email":"@sungkyul.ac.kr"}}') ? 'error', '가입 훅: 아이디 없는 메일 거절');
+\set N '00000000-0000-0000-0000-000000000099'
+insert into auth.users (id, email) values (:'N', 'new@sungkyul.ac.kr');
+set role anon;
+select test.ok((select count(*) from public.list_schools()) >= 1, '로그인 전에도 학교 목록은 보임');
+select test.throws('select public.list_colleges()', 'permission denied', '로그인 전에는 학과 목록 불가');
+select test.throws($$select public.svc_verify_school(null, 'a@sungkyul.ac.kr', repeat('a', 64), 1, 'x')$$, 'permission denied', 'anon은 인증 처리 함수 불가');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'N', false);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000099","email":"new@sungkyul.ac.kr"}', false);
+select test.ok((select count(*) from public.list_colleges()) = 10, '인증 전 로그인 상태: 내 메일 학교의 학과 목록');
+select test.ok((select former_name from public.list_colleges() where name = '컴퓨터AI공학과') = '컴퓨터공학과', '개편 후 학과에 개편 전 이름 표시');
+select test.ok((public.my_profile() ->> 'verified')::boolean = false, '인증 전 my_profile: verified=false');
+select test.throws($$select public.svc_verify_school(auth.uid(), 'new@sungkyul.ac.kr', repeat('a', 64), 1, 'x')$$, 'permission denied', '사용자는 인증 처리 함수를 직접 못 부름');
+reset role;
+select id as cs from app.colleges where name = '컴퓨터공학과' \gset
+select id as other_college from app.colleges where school_id = 'other' \gset
+select test.throws(format($$select public.svc_verify_school(%L, 'new@gmail.com', repeat('a', 64), %s, '새내기')$$, :'N', :cs), 'school_not_supported', '서버: 학교 메일 아니면 거절');
+select test.throws(format($$select public.svc_verify_school(%L, 'new@sungkyul.ac.kr', repeat('a', 64), %s, '새내기')$$, :'N', :other_college), 'college_invalid', '서버: 다른 학교 학과 거절');
+select test.throws(format($$select public.svc_verify_school(%L, 'new@sungkyul.ac.kr', repeat('a', 64), %s, '<script>')$$, :'N', :cs), 'nickname_invalid', '서버: 닉네임 형식 검사');
+select test.throws(format($$select public.svc_verify_school(%L, 'new@sungkyul.ac.kr', repeat('a', 64), %s, 'user0a')$$, :'N', :cs), 'nickname_taken', '서버: 같은 학교 닉네임 중복 거절');
+select test.throws(format($$select public.svc_verify_school(%L, 'new@sungkyul.ac.kr', %L, %s, '새내기')$$, :'N',
+  encode(digest('00000000-0000-0000-0000-00000000000a', 'sha256'), 'hex'), :cs), 'email_already_used', '서버: 이미 다른 계정이 인증한 메일 거절');
+select test.ok(public.svc_verify_school(:'N', 'new@sungkyul.ac.kr', repeat('b', 64), :cs, '새내기') ->> 'new_profile' = 'true', '서버: 인증 + 프로필 생성');
+select test.ok(public.svc_verify_school(:'N', 'new@sungkyul.ac.kr', repeat('b', 64), null, null) ->> 'new_profile' = 'false', '서버: 재인증은 학과·닉네임 없이');
+set role authenticated;
+select test.ok((public.my_profile() ->> 'verified')::boolean and public.my_profile() ->> 'nickname' = '새내기', '인증 후 my_profile: verified=true');
+select test.ok((select count(*) from public.list_boards()) > 0, '인증 후 게시판이 보임');
+reset role;
+
 \o
 \echo 'ALL TESTS PASSED'

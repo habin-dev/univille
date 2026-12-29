@@ -27,6 +27,19 @@ for (const f of ['index.js', 'definitions.js', 'web.js']) {
   writeFileSync(join(www, `vendor/capacitor/app/${f}`), src);
 }
 
+// supabase-js (UMD build → window.supabase) and the app-only login / "나" screen.
+cp('@supabase/supabase-js/dist/umd/supabase.js', 'vendor/supabase/supabase.js');
+mkdirSync(join(www, 'app'), { recursive: true });
+for (const f of ['auth.js', 'auth.css']) copyFileSync(join(root, 'src', f), join(www, 'app', f));
+copyFileSync(join(root, 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'), join(www, 'app/icon.png'));
+// Server settings come from the environment at build time. The anon key is public by design (RLS/RPC rules protect data);
+// never put the service_role key here. Without SUPABASE_URL the app builds in demo mode (no login, sample data).
+const config = { supabaseUrl: process.env.SUPABASE_URL || '', supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '', schoolId: process.env.URICAM_SCHOOL || 'sungkyul' };
+if (/service_role|sb_secret_/.test(config.supabaseAnonKey) || /"role":"service_role"/.test(Buffer.from((config.supabaseAnonKey.split('.')[1] || ''), 'base64').toString())) {
+  throw new Error('build-www: SUPABASE_ANON_KEY looks like a service_role/secret key. Use the anon (public) key.');
+}
+writeFileSync(join(www, 'app/config.js'), `window.URICAM_CONFIG = ${JSON.stringify(config)};\n`);
+
 // Jua (display font): woff2 subsets only. Body text falls back to the system Korean font (Noto Sans CJK on Android).
 const juaDir = join(nm, '@fontsource/jua/files');
 for (const f of readdirSync(juaDir)) if (f.endsWith('.woff2')) cp(`@fontsource/jua/files/${f}`, `vendor/jua/files/${f}`);
@@ -59,7 +72,8 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 `;
-swap('</style>', `${appCss}</style>`, 'end of <style>');
+swap('</style>', `${appCss}</style>\n<link rel="stylesheet" href="app/auth.css">`, 'end of <style>');
+swap('</body>', '<script src="app/config.js"></script>\n<script src="vendor/supabase/supabase.js"></script>\n<script src="app/auth.js"></script>\n</body>', '</body>');
 
 // Android back button: close the top-most layer first, then leave the app from the 3D home.
 const backJs = `
@@ -67,6 +81,7 @@ const backJs = `
 import('@capacitor/app').then(({ App }) => {
   let lastBack = 0;
   App.addListener('backButton', () => {
+    if (window.uricamBack && window.uricamBack()) return;
     if (!$('sheet').hidden) { closeSheet(); return; }
     if (!$('panel').hidden) { closePanel(); return; }
     if (!$('glance').hidden) { closeGlance(); return; }
@@ -81,4 +96,4 @@ html = html.slice(0, lastScript) + backJs + html.slice(lastScript);
 
 if (/https?:\/\/(cdn\.jsdelivr|fonts\.g)/.test(html)) throw new Error('build-www: a CDN reference is still in the page');
 writeFileSync(join(www, 'index.html'), html);
-console.log('www/ built from', SOURCE);
+console.log('www/ built from', SOURCE, config.supabaseUrl ? `(server: ${config.supabaseUrl})` : '(demo mode: no SUPABASE_URL)');

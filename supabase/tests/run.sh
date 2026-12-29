@@ -11,6 +11,6 @@ $RUNAS "$PGBIN/initdb" -D "$TMP/data" -U postgres -A trust >/dev/null
 $RUNAS "$PGBIN/pg_ctl" -D "$TMP/data" -o "-k $TMP -p 54329 -c listen_addresses=''" -l "$TMP/log" start >/dev/null
 PSQL=(psql -h "$TMP" -p 54329 -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -f "$HERE/supabase_stub.sql"
-"${PSQL[@]}" -f "$HERE/../migrations/20261229000000_init.sql"
+for m in "$HERE"/../migrations/*.sql; do "${PSQL[@]}" -f "$m"; done
 "${PSQL[@]}" -f "$HERE/../seed.sql"
 "${PSQL[@]}" -f "$HERE/security_test.sql"
