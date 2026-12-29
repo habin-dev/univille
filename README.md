@@ -1,4 +1,4 @@
-# 우리캠
+# univille
 
 [![CI](https://github.com/habin-dev/univille/actions/workflows/ci.yml/badge.svg)](https://github.com/habin-dev/univille/actions/workflows/ci.yml)
 
